@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel Mimos da Gih</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#2b9c9a; --teal-d:#1b6f6d; --brown:#4a2a1c; --muted:#76665c;
+  --olive:#6f7550; --sage-l:#e4e7d6; --paper:#fcfbf7; --line:#dfe3d3;
+  --serif:'Alegreya',Georgia,'Times New Roman',serif;
+  --sans:'Alegreya Sans',-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--brown);font-family:var(--sans);font-size:18px;line-height:1.5;overflow-x:hidden}
+.wrap{width:min(1040px,calc(100% - 40px));margin:auto}
+
+.waves{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none}
+.wv{position:absolute;left:0;bottom:0;width:200%;animation:drift 24s linear infinite}
+.wv path{fill:var(--c)}
+.w1{height:100%;--c:rgba(43,156,154,.22)}
+.w2{height:78%;--c:rgba(111,117,80,.22);animation-duration:32s;animation-direction:reverse}
+.w3{height:52%;--c:var(--base);animation-duration:42s}
+@keyframes drift{to{transform:translateX(-50%)}}
+
+header{position:relative;padding:44px 0 128px;background:linear-gradient(#e6f2ef,#f3f7f1);overflow:hidden}
+header .waves{bottom:-1px;height:96px;--base:var(--paper)}
+.daisy{position:absolute;animation:sway 9s ease-in-out infinite;transform-origin:50% 50%}
+.d1{width:150px;left:-40px;top:-34px}
+.d2{width:92px;left:96px;top:-30px;animation-duration:11s;animation-delay:-3s}
+@keyframes sway{50%{transform:rotate(8deg)}0%,100%{transform:rotate(-6deg)}}
+.hero{position:relative;display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.mark{position:relative;width:136px;height:136px;display:grid;place-items:center;flex:none}
+.mark img{width:100px;height:100px;border-radius:50%}
+.ring{position:absolute;inset:0;animation:spin 48s linear infinite}
+.ring circle{fill:none;stroke:var(--teal);stroke-width:5;stroke-linecap:round;stroke-dasharray:.01 13.2}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(2.1rem,5.5vw,3.2rem);line-height:1.05;letter-spacing:-.5px}
+.tag{margin:8px 0 0;font-family:var(--serif);font-style:italic;font-size:1.25rem;color:var(--teal-d)}
+
+main{padding:26px 0 120px}
+h2{margin:0 0 4px;font-family:var(--serif);font-size:clamp(1.7rem,4vw,2.2rem)}
+.intro p{margin:0;color:var(--muted)}
+
+/* tela de senha */
+.gate{max-width:430px;margin:18px auto 0;padding:32px 30px;text-align:center;background:#fff;border:1.5px solid var(--line);
+  border-radius:30px 62px 36px 66px/48px 32px 64px 36px;animation:pop .8s cubic-bezier(.2,.8,.2,1) both}
+.gate p{margin:0 0 18px;color:var(--muted)}
+.gate input{width:100%;padding:12px 16px;font:inherit;color:var(--brown);background:var(--paper);border:1.5px solid #cfd6c4;border-radius:16px}
+.gate input:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.gate button{margin-top:14px;padding:11px 32px;font:700 1.05rem var(--sans);color:#fff;background:var(--teal-d);border:0;border-radius:999px;cursor:pointer;transition:background .2s,translate .2s}
+.gate button:hover{background:#155a58;translate:0 -2px}
+.gate button:focus-visible{outline:3px solid var(--teal-d);outline-offset:3px}
+.gate button:disabled{opacity:.6;cursor:wait}
+#erro{min-height:1.5em;margin:12px 0 0;color:#a33;font-size:1rem}
+
+.section{margin-top:44px}
+.brush{display:inline-block;margin:0 0 22px;padding:5px 28px 8px;background:var(--olive);color:#fff;font:500 1.4rem/1.2 var(--serif);border-radius:8px 34px 10px 40px/34px 10px 36px 10px;transform:rotate(-1.4deg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px}
+
+.card{--d:0s;position:relative;display:flex;flex-direction:column;gap:6px;min-height:170px;padding:24px 26px;overflow:hidden;
+  text-decoration:none;color:inherit;background:#fff;border:1.5px solid var(--line);
+  border-radius:30px 62px 36px 66px/48px 32px 64px 36px;
+  animation:pop .8s cubic-bezier(.2,.8,.2,1) both var(--d),bob 7s ease-in-out infinite calc(var(--d) + .8s);
+  transition:border-color .25s,box-shadow .25s,translate .25s}
+.card:nth-child(2){--d:.12s;border-radius:64px 34px 60px 30px/34px 60px 32px 52px;animation-duration:.8s,8.5s}
+.card:nth-child(3){--d:.24s;border-radius:36px 58px 30px 64px/58px 34px 50px 30px;animation-duration:.8s,9.5s}
+.forms .card{background:var(--sage-l);border-color:#d3d8c1}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .3s;
+  background:radial-gradient(190px circle at var(--x,50%) var(--y,50%),rgba(43,156,154,.22),transparent 70%)}
+.card:hover,.card:focus-visible{translate:0 -5px;animation-play-state:running,paused;border-color:var(--teal);box-shadow:0 14px 28px -14px rgba(27,111,109,.45)}
+.card:hover::before,.card:focus-visible::before{opacity:1}
+.card:focus-visible{outline:3px solid var(--teal-d);outline-offset:3px}
+.ico{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#e6f3f2;color:var(--teal-d)}
+.forms .ico{background:#fff;color:var(--olive)}
+.ico svg,.go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card strong{position:relative;margin-top:10px;font:700 1.3rem/1.2 var(--serif)}
+.card small{position:relative;color:var(--muted);font-size:1rem}
+.go{position:absolute;right:20px;bottom:18px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
+  border:1.5px solid currentColor;color:var(--teal-d);transition:background .25s,color .25s,rotate .35s}
+.forms .go{color:var(--olive)}
+.card:hover .go,.card:focus-visible .go{background:var(--teal-d);color:#fff;rotate:45deg}
+.forms .card:hover .go{background:var(--olive)}
+@keyframes pop{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
+@keyframes bob{50%{transform:translateY(-7px)}}
+
+footer{position:relative;background:var(--sage-l);padding:30px 0 34px;text-align:center}
+footer .waves{bottom:100%;height:86px;--base:var(--sage-l)}
+footer p{margin:0;font-family:var(--serif);font-style:italic;font-size:1.2rem;color:var(--olive)}
+footer small{display:block;margin-top:6px;color:var(--muted);font-size:.9rem}
+#sair{margin-top:8px;padding:2px 6px;font:inherit;font-size:.9rem;color:var(--teal-d);background:none;border:0;text-decoration:underline;cursor:pointer}
+
+@media(max-width:560px){.hero{gap:16px}.mark{width:112px;height:112px}.mark img{width:82px;height:82px}header{padding-bottom:110px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="daisy" viewBox="-50 -50 100 100">
+    <g fill="#fff" stroke="#cfd6c4" stroke-width="1.2">
+      <ellipse rx="9" ry="42"/><ellipse rx="9" ry="42" transform="rotate(30)"/><ellipse rx="9" ry="42" transform="rotate(60)"/>
+      <ellipse rx="9" ry="42" transform="rotate(90)"/><ellipse rx="9" ry="42" transform="rotate(120)"/><ellipse rx="9" ry="42" transform="rotate(150)"/>
+    </g>
+    <circle r="12" fill="#e9c85b"/>
+  </symbol>
+  <symbol id="wave" viewBox="0 0 1200 100" preserveAspectRatio="none"><path d="M0 50Q150 0 300 50T600 50T900 50T1200 50V100H0Z"/></symbol>
+</svg>
+
+<header>
+  <svg class="daisy d1" aria-hidden="true"><use href="#daisy"/></svg>
+  <svg class="daisy d2" aria-hidden="true"><use href="#daisy"/></svg>
+  <div class="wrap hero">
+    <div class="mark">
+      <svg class="ring" viewBox="0 0 136 136" aria-hidden="true"><circle cx="68" cy="68" r="64"/></svg>
+      <img src="logo.png" alt="Mimos da Gih - Biojoias Ribeirinhas">
+    </div>
+    <div>
+      <h1>Painel Mimos da Gih</h1>
+      <p class="tag">Arte, cultura e natureza, em cada detalhe.</p>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true">
+    <svg class="wv w1" preserveAspectRatio="none"><use href="#wave"/></svg>
+    <svg class="wv w2" preserveAspectRatio="none"><use href="#wave"/></svg>
+    <svg class="wv w3" preserveAspectRatio="none"><use href="#wave"/></svg>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="gate" id="gate">
+    <h2>Acesso restrito</h2>
+    <p>Digite a senha para ver os sistemas.</p>
+    <form id="form">
+      <input id="senha" type="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha" required>
+      <button id="entrar" type="submit">Entrar</button>
+      <p id="erro" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <div class="intro">
+      <h2>Bem-vindo(a).</h2>
+      <p>Escolha abaixo o sistema ou formulário que deseja acessar.</p>
+    </div>
+    <div id="lista"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="waves" aria-hidden="true">
+    <svg class="wv w1" preserveAspectRatio="none"><use href="#wave"/></svg>
+    <svg class="wv w2" preserveAspectRatio="none"><use href="#wave"/></svg>
+    <svg class="wv w3" preserveAspectRatio="none"><use href="#wave"/></svg>
+  </div>
+  <p>Biojoias ribeirinhas das Ilhas de Porto Alegre</p>
+  <small>Portal interno · Mimos da Gih</small>
+  <button id="sair" hidden>Sair</button>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const ICONES={
+  chart:'<path d="M5 19v-7M12 19V5M19 19v-9M3 21h18"/>',
+  board:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 7v8M16 7v5"/>',
+  form:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>'
+};
+const SETA='<path d="M7 17 17 7M9 7h8v8"/>';
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+async function decifrar(senha){
+  const p=await (await fetch('acesso.json',{cache:'no-store'})).json();
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
+  const chave=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(p.salt),iterations:p.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(p.iv)},chave,b64(p.data));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+function mostrar(dados){
+  const grupos=[];
+  dados.links.forEach(l=>{
+    let g=grupos.find(x=>x.nome===l.secao);
+    if(!g){g={nome:l.secao,itens:[]};grupos.push(g);}
+    g.itens.push(l);
+  });
+  const raiz=$('lista');raiz.textContent='';
+  grupos.forEach(g=>{
+    const s=document.createElement('section');
+    s.className='section'+(g.itens.every(i=>i.icone==='form')?' forms':'');
+    const h=document.createElement('h3');h.className='brush';h.textContent=g.nome;
+    const grid=document.createElement('div');grid.className='grid';
+    g.itens.forEach(l=>{
+      if(!/^https:\/\//.test(l.url))return;
+      const a=document.createElement('a');
+      a.className='card';a.href=l.url;a.target='_blank';a.rel='noopener noreferrer';
+      a.innerHTML='<span class="ico"><svg viewBox="0 0 24 24">'+(ICONES[l.icone]||ICONES.form)+'</svg></span><strong></strong><small></small><span class="go"><svg viewBox="0 0 24 24">'+SETA+'</svg></span>';
+      a.querySelector('strong').textContent=l.titulo;
+      a.querySelector('small').textContent=l.desc;
+      grid.appendChild(a);
+    });
+    s.append(h,grid);raiz.appendChild(s);
+  });
+  $('gate').hidden=true;$('app').hidden=false;$('sair').hidden=false;
+}
+
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b=$('entrar'),erro=$('erro');
+  erro.textContent='';b.disabled=true;
+  try{
+    const d=await decifrar($('senha').value);
+    try{sessionStorage.setItem('mg',JSON.stringify(d));}catch(_){}
+    mostrar(d);
+  }catch(err){
+    erro.textContent=err.name==='OperationError'
+      ?'Senha incorreta. Tente de novo.'
+      :'Não foi possível abrir o acesso. Confira se o arquivo acesso.json está no repositório.';
+  }finally{b.disabled=false;}
+});
+
+$('lista').addEventListener('pointermove',e=>{
+  const c=e.target.closest('.card');if(!c)return;
+  const r=c.getBoundingClientRect();
+  c.style.setProperty('--x',(e.clientX-r.left)+'px');
+  c.style.setProperty('--y',(e.clientY-r.top)+'px');
+});
+
+$('sair').onclick=()=>{try{sessionStorage.removeItem('mg');}catch(_){}location.reload();};
+try{const s=sessionStorage.getItem('mg');if(s)mostrar(JSON.parse(s));}catch(_){}
+</script>
+</body>
+</html>
