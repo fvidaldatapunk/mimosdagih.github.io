@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lançamentos - Mimos da Gih</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#2b9c9a;--teal-d:#1b6f6d;--brown:#4a2a1c;--muted:#76665c;--olive:#6f7550;--sage-l:#e4e7d6;--paper:#fcfbf7;--line:#dfe3d3;
+  --serif:'Alegreya',Georgia,'Times New Roman',serif;--sans:'Alegreya Sans',-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--brown);font-family:var(--sans);font-size:18px;line-height:1.5}
+.wrap{width:min(860px,calc(100% - 40px));margin:auto}
+header{padding:28px 0 26px;background:linear-gradient(#e6f2ef,#f3f7f1);border-bottom:1.5px solid var(--line)}
+.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{width:72px;height:72px;border-radius:50%}
+h1{margin:0;font-family:var(--serif);font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.1}
+.tag{margin:4px 0 0;font-family:var(--serif);font-style:italic;color:var(--teal-d)}
+.voltar{margin-left:auto;color:var(--teal-d);font-weight:700}
+main{padding:26px 0 70px}
+.tabs{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{padding:9px 24px;font:700 1.05rem var(--sans);color:var(--olive);background:var(--sage-l);border:1.5px solid #d3d8c1;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected=true]{color:#fff;background:var(--teal-d);border-color:var(--teal-d)}
+.tabs button:focus-visible,.voltar:focus-visible{outline:3px solid var(--teal-d);outline-offset:3px}
+.painel{padding:28px;background:#fff;border:1.5px solid var(--line);border-radius:30px 62px 36px 66px/48px 32px 64px 36px}
+h2{margin:0 0 16px;font-family:var(--serif);font-size:1.6rem}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.campo.larga{grid-column:1/-1}
+label{display:block;margin-bottom:4px;font-weight:700}
+input,select,textarea{width:100%;padding:11px 14px;font:inherit;color:var(--brown);background:var(--paper);border:1.5px solid #cfd6c4;border-radius:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.salvar{margin-top:20px;padding:12px 34px;font:700 1.1rem var(--sans);color:#fff;background:var(--teal-d);border:0;border-radius:999px;cursor:pointer}
+.salvar:hover{background:#155a58}
+.salvar:disabled{opacity:.6;cursor:wait}
+#msg{min-height:1.5em;margin:12px 0 0;font-weight:700}
+#msg.ok{color:var(--teal-d)}#msg.erro{color:#a33}
+.recentes{margin-top:34px}
+.recentes h3{margin:0 0 10px;font-family:var(--serif);font-size:1.3rem}
+#ult{list-style:none;margin:0;padding:0}
+#ult li{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;margin-bottom:6px;background:var(--sage-l);border-radius:14px}
+#ult b{white-space:nowrap}
+@media(max-width:620px){.campos{grid-template-columns:1fr}.painel{padding:20px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hero">
+    <img class="logo" src="logo.png" alt="Mimos da Gih - Biojoias Ribeirinhas">
+    <div>
+      <h1>Lançamentos</h1>
+      <p class="tag">Arte, cultura e natureza, em cada detalhe.</p>
+    </div>
+    <a class="voltar" href="index.html">← Voltar ao painel</a>
+  </div>
+</header>
+
+<main class="wrap" id="app" hidden>
+  <div class="tabs" role="tablist" aria-label="Tipo de lançamento">
+    <button type="button" role="tab" id="t-recebiveis" aria-selected="true">Recebíveis</button>
+    <button type="button" role="tab" id="t-despesas" aria-selected="false">Despesas</button>
+  </div>
+
+  <section class="painel">
+    <h2 id="titulo"></h2>
+    <form id="f">
+      <div class="campos" id="campos"></div>
+      <button class="salvar" id="salvar" type="submit">Salvar lançamento</button>
+      <p id="msg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="recentes">
+    <h3>Últimos lançamentos</h3>
+    <ul id="ult"></ul>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const LISTAS={formas:'formas_pagamento',segmentos:'segmentos',categorias:'categorias_despesa'};
+const FORMS={
+  recebiveis:{titulo:'Novo recebível',desc:'descricao_produto',campos:[
+    {n:'data',r:'Data',t:'date',req:1},
+    {n:'descricao_produto',r:'Produto ou descrição',t:'text',req:1},
+    {n:'quantidade',r:'Quantidade',t:'int',req:1},
+    {n:'forma_pgt',r:'Forma de pagamento',t:'sel',lista:'formas',req:1},
+    {n:'valor',r:'Valor (R$)',t:'money',req:1},
+    {n:'pg_parcerias',r:'Pg parcerias (R$)',t:'money'},
+    {n:'segmento',r:'Segmento',t:'sel',lista:'segmentos',req:1},
+    {n:'observacao',r:'Observação',t:'area'}]},
+  despesas:{titulo:'Nova despesa',desc:'descricao_pgt',campos:[
+    {n:'data',r:'Data',t:'date',req:1},
+    {n:'descricao_pgt',r:'Descrição do pagamento',t:'text',req:1},
+    {n:'categorias',r:'Categoria',t:'sel',lista:'categorias',req:1},
+    {n:'quantidade',r:'Quantidade',t:'int',req:1},
+    {n:'forma_pgt',r:'Forma de pagamento',t:'sel',lista:'formas',req:1},
+    {n:'valor',r:'Valor (R$)',t:'money',req:1},
+    {n:'segmento',r:'Segmento',t:'sel',lista:'segmentos',excl:['ajuda_de_custo'],req:1},
+    {n:'observacao',r:'Observação',t:'area',req:1}]}
+};
+let opcoes={},atual='recebiveis';
+
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hoje=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const valorNum=s=>parseFloat(s.replace(/\./g,'').replace(',','.'));
+function mascara(el){
+  el.addEventListener('input',()=>{
+    const d=el.value.replace(/\D/g,'');
+    el.value=d?(parseInt(d,10)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+  });
+}
+function msg(t,tipo){const m=$('msg');m.textContent=t;m.className=tipo||'';}
+
+function montar(){
+  const cfg=FORMS[atual],raiz=$('campos');
+  raiz.textContent='';$('titulo').textContent=cfg.titulo;
+  cfg.campos.forEach(c=>{
+    const w=document.createElement('div');w.className='campo'+(c.t==='area'?' larga':'');
+    const l=document.createElement('label');l.htmlFor='c-'+c.n;l.textContent=c.r+(c.req?'':' (opcional)');
+    let el;
+    if(c.t==='sel'){
+      el=document.createElement('select');
+      el.innerHTML='<option value="">Escolha...</option>';
+      (opcoes[c.lista]||[]).filter(o=>!(c.excl||[]).includes(o.codigo)).forEach(o=>{
+        const op=document.createElement('option');op.value=o.codigo;op.textContent=o.rotulo;el.appendChild(op);
+      });
+    }else if(c.t==='area'){el=document.createElement('textarea');el.rows=3;}
+    else{
+      el=document.createElement('input');
+      if(c.t==='date'){el.type='date';el.value=hoje();}
+      else if(c.t==='int'){el.type='number';el.min=0;el.step=1;el.inputMode='numeric';}
+      else if(c.t==='money'){el.type='text';el.inputMode='numeric';el.placeholder='0,00';el.autocomplete='off';mascara(el);}
+      else el.type='text';
+    }
+    el.id='c-'+c.n;el.name=c.n;if(c.req)el.required=true;
+    w.append(l,el);raiz.appendChild(w);
+  });
+}
+
+async function ultimos(){
+  const cfg=FORMS[atual];
+  const {data}=await sb.from(atual).select('data,'+cfg.desc+',valor').order('id',{ascending:false}).limit(5);
+  const ul=$('ult');ul.textContent='';
+  (data||[]).forEach(x=>{
+    const [a,m,d]=x.data.split('-');
+    const li=document.createElement('li');li.innerHTML='<span></span><b></b>';
+    li.children[0].textContent=d+'/'+m+'/'+a+' · '+(x[cfg.desc]||'(sem descrição)');
+    li.children[1].textContent=x.valor==null?'-':brl(Number(x.valor));
+    ul.appendChild(li);
+  });
+  if(!(data||[]).length)ul.innerHTML='<li>Nenhum lançamento ainda.</li>';
+}
+
+function trocar(tab){
+  atual=tab;
+  ['recebiveis','despesas'].forEach(t=>$('t-'+t).setAttribute('aria-selected',t===tab));
+  history.replaceState(null,'','#'+tab);
+  msg('');montar();ultimos();
+}
+$('t-recebiveis').onclick=()=>trocar('recebiveis');
+$('t-despesas').onclick=()=>trocar('despesas');
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const p={};
+  FORMS[atual].campos.forEach(c=>{
+    const v=$('c-'+c.n).value.trim();
+    p[c.n]=v===''?null:c.t==='int'?parseInt(v,10):c.t==='money'?valorNum(v):v;
+  });
+  const b=$('salvar');b.disabled=true;msg('');
+  const {error}=await sb.from(atual).insert(p);
+  b.disabled=false;
+  if(error){console.error(error);msg('Não foi possível salvar. Confira os campos e tente de novo.','erro');return;}
+  montar();ultimos();msg('Lançamento salvo com sucesso.','ok');
+});
+
+(async()=>{
+  const {data}=await sb.auth.getSession();
+  if(!data.session){location.replace('index.html');return;}
+  const res=await Promise.all(Object.values(LISTAS).map(t=>sb.from(t).select('codigo,rotulo').order('ordem')));
+  Object.keys(LISTAS).forEach((k,i)=>{opcoes[k]=res[i].data||[];});
+  $('app').hidden=false;
+  trocar(location.hash==='#despesas'?'despesas':'recebiveis');
+})();
+</script>
+</body>
+</html>

@@ -159,11 +159,12 @@ footer small{display:block;margin-top:6px;color:var(--muted);font-size:.9rem}
 </header>
 
 <main class="wrap">
-  <div class="gate" id="gate">
+  <div class="gate" id="gate" hidden>
     <h2>Acesso restrito</h2>
-    <p>Digite a senha para ver os sistemas.</p>
+    <p>Entre com seu e-mail e sua senha para ver os sistemas.</p>
     <form id="form">
-      <input id="senha" type="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha" required>
+      <input id="email" type="email" placeholder="E-mail" autocomplete="username" aria-label="E-mail" required>
+      <input id="senha" type="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha" required style="margin-top:10px">
       <button id="entrar" type="submit">Entrar</button>
       <p id="erro" role="alert"></p>
     </form>
@@ -233,6 +234,8 @@ footer small{display:block;margin-top:6px;color:var(--muted);font-size:.9rem}
   <button id="sair" hidden>Sair</button>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const ICONES={
@@ -243,12 +246,23 @@ const ICONES={
 const SETA='<path d="M7 17 17 7M9 7h8v8"/>';
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 
-async function decifrar(senha){
-  const p=await (await fetch('acesso.json',{cache:'no-store'})).json();
-  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
-  const chave=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(p.salt),iterations:p.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
-  const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(p.iv)},chave,b64(p.data));
-  return JSON.parse(new TextDecoder().decode(buf));
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const FORMS=[
+  {secao:'Lançamentos',icone:'form',titulo:'Lançar recebível',desc:'Registrar uma venda ou entrada',url:'formularios.html#recebiveis'},
+  {secao:'Lançamentos',icone:'form',titulo:'Lançar despesa',desc:'Registrar um gasto',url:'formularios.html#despesas'}
+];
+
+async function carregar(){
+  const {data,error}=await sb.from('links_painel').select('secao,icone,titulo,descricao,url').order('ordem');
+  if(error)throw error;
+  return {links:[...FORMS,...(data||[]).map(l=>({secao:l.secao,icone:l.icone,titulo:l.titulo,desc:l.descricao,url:l.url}))]};
+}
+
+async function abrir(){
+  const {data:ok,error}=await sb.rpc('autorizada');
+  if(error)throw error;
+  if(!ok){await sb.auth.signOut();const x=new Error('nao_autorizada');x.codigo='nao_autorizada';throw x;}
+  mostrar(await carregar());
 }
 
 function mostrar(dados){
@@ -265,9 +279,11 @@ function mostrar(dados){
     const h=document.createElement('h3');h.className='brush';h.textContent=g.nome;
     const grid=document.createElement('div');grid.className='grid';
     g.itens.forEach(l=>{
-      if(!/^https:\/\//.test(l.url))return;
+      const externo=/^https:\/\//.test(l.url);
+      if(!externo&&!/^formularios\.html/.test(l.url))return;
       const a=document.createElement('a');
-      a.className='card';a.href=l.url;a.target='_blank';a.rel='noopener noreferrer';
+      a.className='card';a.href=l.url;
+      if(externo){a.target='_blank';a.rel='noopener noreferrer';}
       a.innerHTML='<span class="ico"><svg viewBox="0 0 24 24">'+(ICONES[l.icone]||ICONES.form)+'</svg></span><strong></strong><small></small><span class="go"><svg viewBox="0 0 24 24">'+SETA+'</svg></span>';
       a.querySelector('strong').textContent=l.titulo;
       a.querySelector('small').textContent=l.desc;
@@ -283,13 +299,13 @@ $('form').addEventListener('submit',async e=>{
   const b=$('entrar'),erro=$('erro');
   erro.textContent='';b.disabled=true;
   try{
-    const d=await decifrar($('senha').value);
-    try{sessionStorage.setItem('mg',JSON.stringify(d));}catch(_){}
-    mostrar(d);
+    const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('senha').value});
+    if(error){erro.textContent='E-mail ou senha incorretos. Tente de novo.';return;}
+    await abrir();
   }catch(err){
-    erro.textContent=err.name==='OperationError'
-      ?'Senha incorreta. Tente de novo.'
-      :'Não foi possível abrir o acesso. Confira se o arquivo acesso.json está no repositório.';
+    erro.textContent=err.codigo==='nao_autorizada'
+      ?'Este e-mail não tem autorização para acessar o painel.'
+      :'Não foi possível entrar agora. Tente de novo em instantes.';
   }finally{b.disabled=false;}
 });
 
@@ -336,8 +352,16 @@ function calcular(){
 ['c-custo','c-cv','c-df','c-inv','c-mg'].forEach(id=>$(id).addEventListener('input',calcular));
 calcular();
 
-$('sair').onclick=()=>{try{sessionStorage.removeItem('mg');}catch(_){}location.reload();};
-try{const s=sessionStorage.getItem('mg');if(s)mostrar(JSON.parse(s));}catch(_){}
+$('sair').onclick=async()=>{await sb.auth.signOut();location.reload();};
+(async()=>{
+  try{
+    const {data}=await sb.auth.getSession();
+    if(data.session){await abrir();return;}
+  }catch(err){
+    if(err.codigo==='nao_autorizada')$('erro').textContent='Este e-mail não tem autorização para acessar o painel.';
+  }
+  $('gate').hidden=false;
+})();
 </script>
 </body>
 </html>
