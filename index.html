@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Painel Mimos da Gih</title>
 <link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -249,7 +250,8 @@ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const FORMS=[
   {secao:'Lançamentos',icone:'form',titulo:'Lançar recebível',desc:'Registrar uma venda ou entrada',url:'formularios.html#recebiveis'},
-  {secao:'Lançamentos',icone:'form',titulo:'Lançar despesa',desc:'Registrar um gasto',url:'formularios.html#despesas'}
+  {secao:'Lançamentos',icone:'form',titulo:'Lançar despesa',desc:'Registrar um gasto',url:'formularios.html#despesas'},
+  {secao:'Ações futuras',icone:'board',titulo:'Agenda de eventos',desc:'Quadro de eventos com avisos por e-mail e celular',url:'agenda.html'}
 ];
 
 async function carregar(){
@@ -280,7 +282,7 @@ function mostrar(dados){
     const grid=document.createElement('div');grid.className='grid';
     g.itens.forEach(l=>{
       const externo=/^https:\/\//.test(l.url);
-      if(!externo&&!/^formularios\.html/.test(l.url))return;
+      if(!externo&&!/^(formularios|agenda)\.html/.test(l.url))return;
       const a=document.createElement('a');
       a.className='card';a.href=l.url;
       if(externo){a.target='_blank';a.rel='noopener noreferrer';}

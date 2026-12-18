@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b6f6d">
+<title>Agenda - Mimos da Gih</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#2b9c9a;--teal-d:#1b6f6d;--brown:#4a2a1c;--muted:#76665c;--olive:#6f7550;--sage-l:#e4e7d6;--paper:#fcfbf7;--line:#dfe3d3;
+  --serif:'Alegreya',Georgia,serif;--sans:'Alegreya Sans',-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--brown);font-family:var(--sans);font-size:18px;line-height:1.5}
+.wrap{width:min(1180px,calc(100% - 40px));margin:auto}
+header{padding:24px 0;background:linear-gradient(#e6f2ef,#f3f7f1);border-bottom:1.5px solid var(--line)}
+.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{width:64px;height:64px;border-radius:50%}
+h1{margin:0;font:700 clamp(1.8rem,5vw,2.3rem)/1.1 var(--serif)}
+.voltar{margin-left:auto;color:var(--teal-d);font-weight:700}
+main{padding:24px 0 70px}
+.painel{padding:24px;background:#fff;border:1.5px solid var(--line);border-radius:26px 50px 30px 54px/40px 28px 52px 30px;margin-bottom:26px}
+h2{margin:0 0 14px;font:700 1.5rem var(--serif)}
+.campos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}
+.campo.larga{grid-column:1/-1}
+label{display:block;margin-bottom:3px;font-weight:700}
+input,select{width:100%;padding:10px 14px;font:inherit;color:var(--brown);background:var(--paper);border:1.5px solid #cfd6c4;border-radius:14px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+small{color:var(--muted)}
+.btn{padding:11px 30px;font:700 1.05rem var(--sans);color:#fff;background:var(--teal-d);border:0;border-radius:999px;cursor:pointer}
+.btn.sec{color:var(--teal-d);background:#fff;border:1.5px solid var(--teal-d)}
+.btn:disabled{opacity:.6;cursor:wait}
+.acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+#msg{min-height:1.5em;margin:10px 0 0;font-weight:700}
+#msg.ok{color:var(--teal-d)}#msg.erro{color:#a33}
+.quadro{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
+.col{min-height:180px;padding:12px;background:var(--sage-l);border-radius:20px}
+.col.over{outline:3px dashed var(--teal)}
+.col h3{margin:0 0 10px;font:700 1.15rem var(--serif);color:var(--olive)}
+.ev{position:relative;display:flex;flex-direction:column;margin-bottom:8px;padding:10px 32px 10px 12px;background:#fff;border:1.5px solid var(--line);border-radius:14px;cursor:grab}
+.ev small{font-size:.92rem;line-height:1.3}
+.ev .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+@media(max-width:760px){.campos{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap hero">
+  <img class="logo" src="logo.png" alt="Mimos da Gih">
+  <h1>Agenda de eventos</h1>
+  <a class="voltar" href="index.html">← Voltar ao painel</a>
+</div></header>
+
+<main class="wrap" id="app" hidden>
+  <section class="painel">
+    <h2>Novo evento</h2>
+    <form id="f">
+      <div class="campos">
+        <div class="campo"><label for="titulo">Título</label><input id="titulo" required></div>
+        <div class="campo"><label for="inicio">Data e hora</label><input id="inicio" type="datetime-local" required></div>
+        <div class="campo"><label for="local">Local (opcional)</label><input id="local"></div>
+        <div class="campo"><label for="avisar">Avisar</label>
+          <select id="avisar"><option value="60">1 hora antes</option><option value="180">3 horas antes</option>
+          <option value="1440" selected>1 dia antes</option><option value="2880">2 dias antes</option><option value="10080">1 semana antes</option></select></div>
+        <div class="campo larga"><label for="convidados">Convidados (opcional)</label>
+          <input id="convidados" placeholder="e-mail1@exemplo.com, e-mail2@exemplo.com" autocomplete="off">
+          <small>Você recebe o aviso no e-mail do seu login. Os convidados também recebem.</small></div>
+      </div>
+      <div class="acoes">
+        <button class="btn" id="salvar" type="submit">Salvar evento</button>
+        <button class="btn sec" id="push" type="button">Ativar avisos no celular</button>
+      </div>
+      <p id="msg" role="status"></p>
+    </form>
+  </section>
+  <h2>Quadro</h2>
+  <small>Arraste os cartões para mudar de coluna ou a ordem.</small>
+  <div class="quadro" id="quadro" style="margin-top:10px"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const COLS=[['planejando','Planejando'],['confirmado','Confirmado'],['realizado','Realizado'],['cancelado','Cancelado']];
+let evs=[],arrastando=null;
+const fmt=s=>new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const msg=(t,c)=>{$('msg').textContent=t;$('msg').className=c||'';};
+
+async function carregar(){
+  const {data,error}=await sb.from('eventos').select('*,evento_convidados(email)').order('ordem');
+  if(error){console.error(error);msg('Não foi possível carregar a agenda.','erro');return;}
+  evs=data;desenhar();
+}
+function desenhar(){
+  evs.sort((a,b)=>a.ordem-b.ordem);
+  const q=$('quadro');q.textContent='';
+  COLS.forEach(([cod,rot])=>{
+    const col=document.createElement('div');col.className='col';
+    const h=document.createElement('h3');h.textContent=rot;col.appendChild(h);
+    evs.filter(e=>e.status===cod).forEach(e=>{
+      const c=document.createElement('div');c.className='ev';c.draggable=true;c.dataset.id=e.id;
+      const t=document.createElement('strong');t.textContent=e.titulo;
+      const p=document.createElement('small');p.textContent=fmt(e.inicio)+(e.local?' · '+e.local:'');
+      const g=document.createElement('small');
+      g.textContent=e.evento_convidados.length?'Convidados: '+e.evento_convidados.map(x=>x.email).join(', '):'';
+      const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.title='Excluir';
+      x.onclick=()=>excluir(e.id);
+      c.append(x,t,p,g);
+      c.addEventListener('dragstart',()=>{arrastando=e.id;});
+      col.appendChild(c);
+    });
+    col.addEventListener('dragover',ev=>{ev.preventDefault();col.classList.add('over');});
+    col.addEventListener('dragleave',()=>col.classList.remove('over'));
+    col.addEventListener('drop',ev=>{ev.preventDefault();col.classList.remove('over');soltar(cod,ev.clientY,col);});
+    q.appendChild(col);
+  });
+}
+async function soltar(status,y,col){
+  const id=arrastando;if(!id)return;arrastando=null;
+  const cards=[...col.querySelectorAll('.ev')].filter(c=>+c.dataset.id!==id);
+  let i=cards.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2;});
+  if(i<0)i=cards.length;
+  const ord=n=>n<0||n>=cards.length?null:evs.find(e=>e.id===+cards[n].dataset.id).ordem;
+  const a=ord(i-1),b=ord(i);
+  const nova=a==null&&b==null?Date.now():a==null?b-1000:b==null?a+1000:(a+b)/2;
+  const e=evs.find(x=>x.id===id);e.status=status;e.ordem=nova;desenhar();
+  const {error}=await sb.from('eventos').update({status,ordem:nova}).eq('id',id);
+  if(error){console.error(error);msg('Não foi possível mover o evento.','erro');carregar();}
+}
+async function excluir(id){
+  if(!confirm('Excluir este evento?'))return;
+  const {error}=await sb.from('eventos').delete().eq('id',id);
+  if(error){msg('Não foi possível excluir.','erro');return;}
+  carregar();
+}
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();msg('');
+  const emails=[...new Set($('convidados').value.split(/[,;\s]+/).map(s=>s.trim().toLowerCase()).filter(Boolean))];
+  if(emails.some(m=>!/^\S+@\S+\.\S+$/.test(m))){msg('Confira os e-mails dos convidados.','erro');return;}
+  const b=$('salvar');b.disabled=true;
+  const {data,error}=await sb.from('eventos').insert({titulo:$('titulo').value.trim(),local:$('local').value.trim()||null,
+    inicio:new Date($('inicio').value).toISOString(),avisar_min:+$('avisar').value}).select('id').single();
+  let erro=error;
+  if(!erro&&emails.length)erro=(await sb.from('evento_convidados').insert(emails.map(email=>({evento_id:data.id,email})))).error;
+  b.disabled=false;
+  if(erro){console.error(erro);msg('Não foi possível salvar o evento.','erro');return;}
+  $('f').reset();msg('Evento salvo.','ok');carregar();
+});
+
+const b64=s=>{const r=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0));};
+$('push').onclick=async()=>{
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)){
+      msg('Este navegador não aceita avisos. No iPhone, adicione o painel à tela de início e abra por lá.','erro');return;}
+    if(await Notification.requestPermission()!=='granted'){msg('Permissão negada no navegador.','erro');return;}
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID_PUBLIC)});
+    const {error}=await sb.from('push_subs').upsert({endpoint:sub.endpoint,sub:sub.toJSON()});
+    if(error)throw error;
+    msg('Avisos ativados neste aparelho.','ok');
+  }catch(err){console.error(err);msg('Não foi possível ativar os avisos.','erro');}
+};
+
+(async()=>{
+  const {data}=await sb.auth.getSession();
+  if(!data.session){location.replace('index.html');return;}
+  $('app').hidden=false;carregar();
+})();
+</script>
+</body>
+</html>
