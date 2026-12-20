@@ -1,1 +1,1 @@
-{"name":"Painel Mimos da Gih","short_name":"Mimos","start_url":"agenda.html","display":"standalone","background_color":"#fcfbf7","theme_color":"#1b6f6d","icons":[{"src":"logo.png","sizes":"any","type":"image/png"}]}
+{"name":"Painel Mimos da Gih","short_name":"Mimos","start_url":"agenda.html","scope":"./","display":"standalone","background_color":"#fcfbf7","theme_color":"#1b6f6d","icons":[{"src":"logo.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"logo.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
