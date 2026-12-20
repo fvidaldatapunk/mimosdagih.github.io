@@ -55,7 +55,6 @@ small{color:var(--muted)}
 <header><div class="wrap hero">
   <img class="logo" src="logo.png" alt="Mimos da Gih">
   <h1>Agenda de eventos</h1>
-  <button class="btn sec" id="instalar" type="button" title="Instalar o app no celular"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Instalar app</button>
   <a class="voltar" href="index.html">← Voltar ao painel</a>
 </div></header>
 
@@ -205,14 +204,6 @@ $('push').onclick=async()=>{
   }catch(err){console.error(err);msg('Não foi possível ativar os avisos.','erro');}
 };
 
-/* instalar como app */
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;});
-window.addEventListener('appinstalled',()=>{$('instalar').hidden=true;});
-if(matchMedia('(display-mode: standalone)').matches)$('instalar').hidden=true;
-$('instalar').onclick=async()=>{
-  if(instalar){instalar.prompt();await instalar.userChoice;instalar=null;return;}
-  msg('Para instalar: no Chrome, toque nos três pontinhos (⋮) e em "Instalar app" ou "Adicionar à tela inicial".','ok');
-};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 (async()=>{
