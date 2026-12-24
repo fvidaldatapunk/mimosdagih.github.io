@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b6f6d">
+<title>Dashboard - Mimos da Gih</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal-d:#1b6f6d;--brown:#4a2a1c;--muted:#76665c;--paper:#fcfbf7;--line:#dfe3d3;
+  --serif:'Alegreya',Georgia,serif;--sans:'Alegreya Sans',-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--brown);font-family:var(--sans);font-size:18px;line-height:1.5}
+.wrap{width:min(1280px,calc(100% - 32px));margin:auto}
+header{padding:20px 0;background:linear-gradient(#e6f2ef,#f3f7f1);border-bottom:1.5px solid var(--line)}
+.hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{width:56px;height:56px;border-radius:50%}
+h1{margin:0;font:700 clamp(1.6rem,5vw,2.1rem)/1.1 var(--serif)}
+.voltar{margin-left:auto;color:var(--teal-d);font-weight:700}
+.voltar:focus-visible,.nova:focus-visible{outline:3px solid var(--teal-d);outline-offset:3px}
+main{padding:18px 0 40px}
+.moldura{border:1.5px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+iframe{display:block;width:100%;height:calc(100vh - 190px);min-height:560px;border:0}
+.nova{display:inline-block;margin-top:10px;color:var(--teal-d);font-size:1rem}
+</style>
+</head>
+<body>
+<header><div class="wrap hero">
+  <img class="logo" src="logo.png" alt="Mimos da Gih">
+  <h1>Dashboard</h1>
+  <a class="voltar" href="index.html">← Voltar ao painel</a>
+</div></header>
+
+<main class="wrap" id="app" hidden>
+  <div class="moldura">
+    <iframe id="lk" title="Dashboard Mimos da Gih" allowfullscreen
+      sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </div>
+  <a class="nova" id="nova" target="_blank" rel="noopener noreferrer">Abrir em uma nova aba</a>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const LOOKER='https://lookerstudio.google.com/embed/reporting/2985e518-9025-4b68-ae15-45ef697739f0/page/FgMFG';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+(async()=>{
+  const {data}=await sb.auth.getSession();
+  if(!data.session){location.replace('index.html');return;}
+  const {data:ok}=await sb.rpc('autorizada');
+  if(!ok){location.replace('index.html');return;}
+  document.getElementById('lk').src=LOOKER;
+  document.getElementById('nova').href=LOOKER.replace('/embed/','/');
+  document.getElementById('app').hidden=false;
+})();
+</script>
+</body>
+</html>

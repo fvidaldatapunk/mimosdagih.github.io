@@ -287,7 +287,7 @@ function mostrar(dados){
     const grid=document.createElement('div');grid.className='grid';
     g.itens.forEach(l=>{
       const externo=/^https:\/\//.test(l.url);
-      if(!externo&&!/^(formularios|agenda)\.html/.test(l.url))return;
+      if(!externo&&!/^(formularios|agenda|dashboard)\.html/.test(l.url))return;
       const a=document.createElement('a');
       a.className='card';a.href=l.url;
       if(externo){a.target='_blank';a.rel='noopener noreferrer';}
