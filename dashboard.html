@@ -26,7 +26,7 @@ h1{margin:0;font:700 clamp(1.6rem,5vw,2.1rem)/1.1 var(--serif)}
 .voltar:focus-visible,.nova:focus-visible{outline:3px solid var(--teal-d);outline-offset:3px}
 main{padding:18px 0 40px}
 .moldura{border:1.5px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
-iframe{display:block;width:100%;height:calc(100vh - 190px);min-height:560px;border:0}
+iframe{display:block;width:100%;height:700px;border:0}
 .nova{display:inline-block;margin-top:10px;color:var(--teal-d);font-size:1rem}
 </style>
 </head>
@@ -50,6 +50,13 @@ iframe{display:block;width:100%;height:calc(100vh - 190px);min-height:560px;bord
 <script>
 const LOOKER='https://lookerstudio.google.com/embed/reporting/2985e518-9025-4b68-ae15-45ef697739f0/page/FgMFG';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+/* Tamanho da tela do relatório no Looker Studio (Largura x Altura) e largura do menu de páginas à esquerda */
+const CANVAS_W=1200, CANVAS_H=900, NAV=56;
+function ajustar(){
+  const f=document.getElementById('lk');
+  f.style.height=Math.max(420,Math.round((f.clientWidth-NAV)*CANVAS_H/CANVAS_W))+'px';
+}
+addEventListener('resize',ajustar);
 (async()=>{
   const {data}=await sb.auth.getSession();
   if(!data.session){location.replace('index.html');return;}
@@ -57,7 +64,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   if(!ok){location.replace('index.html');return;}
   document.getElementById('lk').src=LOOKER;
   document.getElementById('nova').href=LOOKER.replace('/embed/','/');
-  document.getElementById('app').hidden=false;
+  document.getElementById('app').hidden=false;ajustar();
 })();
 </script>
 </body>
